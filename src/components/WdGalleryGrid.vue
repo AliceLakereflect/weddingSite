@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
-  images?: Array<{ id?: string; storagePath?: string; src: string; alt: string; category?: string }>
+  images?: Array<{ id?: string; storagePath?: string; src: string; thumbnailSrc?: string; alt: string; category?: string }>
   categoryOptions?: string[]
   allowCategoryEdit?: boolean
   categoryUpdatingPaths?: string[]
@@ -14,6 +14,7 @@ const emit = defineEmits<{
 
 const imageItems = ref<(HTMLElement | null)[]>([])
 const visibleIndexes = ref<Set<number>>(new Set())
+const imageStates = ref<Record<string, { loaded: boolean; useOriginal: boolean; failed: boolean }>>({})
 const selectedIndex = ref<number | null>(null)
 const selectedImage = computed(() => {
   if (selectedIndex.value === null || !props.images) {
@@ -32,6 +33,24 @@ function isCategoryUpdating(image: { id?: string; storagePath?: string }) {
 
 function imageIdentityKey(image: { id?: string; storagePath?: string; src: string }, index: number) {
   return image.storagePath || image.id || image.src || `image-${index}`
+}
+
+function imageState(key: string) {
+  return imageStates.value[key] ?? { loaded: false, useOriginal: false, failed: false }
+}
+
+function markImageLoaded(key: string) {
+  imageStates.value[key] = { ...imageState(key), loaded: true }
+}
+
+function handleImageError(key: string, image: { src: string; thumbnailSrc?: string }) {
+  const state = imageState(key)
+  if (image.thumbnailSrc && image.thumbnailSrc !== image.src && !state.useOriginal) {
+    imageStates.value[key] = { loaded: false, useOriginal: true, failed: false }
+    return
+  }
+
+  imageStates.value[key] = { ...state, loaded: false, failed: true }
 }
 
 function hasSameImageStructure(
@@ -169,6 +188,7 @@ watch(
     const shouldResetVisibility = !hasSameImageStructure(currentImages, previousImages)
     if (shouldResetVisibility) {
       visibleIndexes.value = new Set()
+      imageStates.value = {}
     }
 
     await nextTick()
@@ -212,15 +232,21 @@ onBeforeUnmount(() => {
         @keydown.space.prevent="openLightbox(i)"
       >
         <img
-          v-if="visibleIndexes.has(i)"
-          :src="img.src"
+          v-if="visibleIndexes.has(i) && !imageState(imageIdentityKey(img, i)).failed"
+          :src="imageState(imageIdentityKey(img, i)).useOriginal ? img.src : (img.thumbnailSrc || img.src)"
           :alt="img.alt"
           class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-          loading="lazy"
           decoding="async"
-          fetchpriority="low"
+          @load="markImageLoaded(imageIdentityKey(img, i))"
+          @error="handleImageError(imageIdentityKey(img, i), img)"
         />
-        <div v-else class="w-full h-full bg-wood-100 animate-pulse" />
+        <div
+          v-if="!imageState(imageIdentityKey(img, i)).loaded"
+          class="absolute inset-0 flex items-center justify-center bg-wood-100"
+          :class="{ 'animate-pulse': !imageState(imageIdentityKey(img, i)).failed }"
+        >
+          <span v-if="imageState(imageIdentityKey(img, i)).failed" class="px-2 text-center text-sm text-wood-500">照片載入失敗</span>
+        </div>
         <div class="absolute inset-0 bg-charcoal opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
 
         <div class="absolute inset-x-2 bottom-2 z-10">

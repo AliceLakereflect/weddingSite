@@ -14,6 +14,7 @@ interface GalleryImage {
   id: string
   storagePath: string
   src: string
+  thumbnailSrc?: string
   alt: string
   uploadedAt: number
   category: PhotoCategory
@@ -22,6 +23,7 @@ interface GalleryImage {
 const MAX_FILE_SIZE = 25
 const BUCKET_NAME = 'wedding-day-gallery'
 const PAGE_SIZE = 20
+const useImageTransformations = import.meta.env.VITE_SUPABASE_IMAGE_TRANSFORMATIONS !== 'false'
 
 const uploadedImages = ref<GalleryImage[]>([])
 const uploadError = ref('')
@@ -57,7 +59,7 @@ const images = computed(() =>
   uploadedImages.value
     .slice()
     .sort((a, b) => b.uploadedAt - a.uploadedAt)
-    .map(({ id, storagePath, src, alt, category }) => ({ id, storagePath, src, alt, category })),
+    .map(({ id, storagePath, src, thumbnailSrc, alt, category }) => ({ id, storagePath, src, thumbnailSrc, alt, category })),
 )
 
 const filteredImages = computed(() => {
@@ -72,14 +74,25 @@ const totalPages = computed(() => Math.max(1, Math.ceil(filteredImages.value.len
 
 const visibleImages = computed(() => {
   const start = (currentPage.value - 1) * PAGE_SIZE
-  return filteredImages.value.slice(start, start + PAGE_SIZE).map(({ id, storagePath, src, alt, category }) => ({
+  return filteredImages.value.slice(start, start + PAGE_SIZE).map(({ id, storagePath, src, thumbnailSrc, alt, category }) => ({
     id,
     storagePath,
     src,
+    thumbnailSrc,
     alt,
     category,
   }))
 })
+
+function getThumbnailUrl(storagePath: string) {
+  if (!supabase || !useImageTransformations) {
+    return undefined
+  }
+
+  return supabase.storage.from(BUCKET_NAME).getPublicUrl(storagePath, {
+    transform: { width: 600, height: 600, resize: 'cover', quality: 75 },
+  }).data.publicUrl
+}
 
 function parseCreatedAt(value: string | null) {
   if (!value) {
@@ -273,13 +286,14 @@ async function loadGalleryImages() {
 
     uploadedImages.value = accumulated
       .filter((item) => isDisplayableImageObject(item.name))
-      .map((item) => {
+      .map((item): GalleryImage => {
         const { data: publicUrlData } = client.storage.from(BUCKET_NAME).getPublicUrl(item.name)
 
         return {
           id: item.name,
           storagePath: item.name,
           src: publicUrlData.publicUrl,
+          thumbnailSrc: getThumbnailUrl(item.name),
           alt: fileNameToAlt(item.name),
           uploadedAt: parseCreatedAt(item.created_at),
           category: '其他',
@@ -368,6 +382,7 @@ async function uploadSingleFile(file: File) {
     id: filePath,
     storagePath: filePath,
     src: publicUrlData.publicUrl,
+    thumbnailSrc: getThumbnailUrl(filePath),
     alt: fileNameToAlt(file.name),
     uploadedAt: Date.now(),
     category: '其他',
