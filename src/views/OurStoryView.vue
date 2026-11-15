@@ -14,7 +14,7 @@ const videos = [
     url: 'https://youtu.be/zYdciBLzNkc',
   },
   {
-    title: 'SDE',
+    title: '2026.10.10 | 南投牛耳 (SDE)',
     subtitle: 'SDE',
     url: 'https://youtu.be/yQqPb9SVVCg',
   },
@@ -22,7 +22,28 @@ const videos = [
     title: '牛耳宴客佈置',
     subtitle: 'Banquet setup',
     url: 'https://youtube.com/shorts/2xaEsPMT82I?feature=share',
+  },
+  {
+    title: '2026.10.10 | 文定儀式',
+    subtitle: '2026.10.10 | Engagement Ceremony',
+    url: 'https://youtu.be/6r0xgWgWhIQ',
+  },
+  {
+    title: '2026.10.10 | 迎娶儀式',
+    subtitle: '2026.10.10 | Traditional Wedding Ceremony',
+    url: 'https://youtu.be/CIkvKW3nJlU',
+  },
+  {
+    title: '2026.10.10 | 第一次進場',
+    subtitle: '2026.10.10 | Wedding Banquet - First Entrance',
+    url: 'https://youtu.be/NlI7RROI_rw',
+  },
+  {
+    title: '2026.10.10 | 第二次進場',
+    subtitle: '2026.10.10 | Wedding Banquet - Second Entrance',
+    url: 'https://youtu.be/a2EbiOYqLkc',
   }
+
 ]
 
 function getEmbedUrl(rawUrl: string) {
