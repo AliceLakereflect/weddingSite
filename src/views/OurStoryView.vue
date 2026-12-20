@@ -42,8 +42,22 @@ const videos = [
     title: '2026.10.10 | 第二次進場',
     subtitle: '2026.10.10 | Wedding Banquet - Second Entrance',
     url: 'https://youtu.be/a2EbiOYqLkc',
+  },
+  {
+    title: '2026.10.17 | MV',
+    subtitle: '2026.10.17 | Music Video',
+    url: 'https://youtu.be/53wJacNhUNg',
+  },
+  {
+    title: '2026.10.17 | 第一次進場',
+    subtitle: '2026.10.17 | Wedding Banquet - First Entrance',
+    url: 'https://youtu.be/dKYTCSi5plM',
+  },
+  {
+    title: '2026.10.17 | 席間遊戲',
+    subtitle: '2026.10.17 | Wedding Banquet - Games',
+    url: 'https://youtu.be/awj_XzQ7eHM',
   }
-
 ]
 
 function getEmbedUrl(rawUrl: string) {
