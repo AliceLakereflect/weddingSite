@@ -46,7 +46,7 @@ const videos = [
   {
     title: '2026.10.17 | MV',
     subtitle: '2026.10.17 | Music Video',
-    url: 'https://youtu.be/53wJacNhUNg',
+    url: 'https://youtu.be/4aNNX67CSnI',
   },
   {
     title: '2026.10.17 | 第一次進場',
